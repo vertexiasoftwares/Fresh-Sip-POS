@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <ellipse cx="64" cy="112" rx="30" ry="6" fill="#dbe5ee" opacity="0.75"/>
+  <!-- Carton top flap -->
+  <path d="M40 34L64 16L88 34V38H40V34Z" fill="#2b7bd6"/>
+  <path d="M64 16L88 34H64V16Z" fill="#1e65b8"/>
+  <!-- Top crest ridge -->
+  <rect x="44" y="13" width="40" height="7" rx="3.5" fill="#1b5aa6"/>
+  <!-- Front panel -->
+  <rect x="38" y="36" width="38" height="74" rx="3" fill="#ffffff" stroke="#d5e2ef" stroke-width="1.5"/>
+  <!-- Side panel -->
+  <path d="M76 36L92 40V106L76 110V36Z" fill="#e6f1fc" stroke="#c8dbee" stroke-width="1.2"/>
+  <!-- Blue top & bottom accent bands -->
+  <path d="M38 38C38 36.8954 38.8954 36 40 36H76V52H38V38Z" fill="#3b8ce8"/>
+  <path d="M76 36L92 40V55L76 52V36Z" fill="#2873c8"/>
+  <path d="M38 96H76V108C76 109.105 75.1046 110 74 110H40C38.8954 110 38 109.105 38 108V96Z" fill="#3b8ce8"/>
+  <path d="M76 96L92 93V106L76 110V96Z" fill="#2873c8"/>
+  <!-- Milk drop icon -->
+  <path d="M57 60C57 60 47 72 47 79C47 84.5228 51.4772 89 57 89C62.5228 89 67 84.5228 67 79C67 72 57 60 57 60Z" fill="#e3f2fd" stroke="#2b7bd6" stroke-width="2.2"/>
+  <path d="M52.5 79.5C52.5 82 54.5 84.5 57 84.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Glossy side highlight -->
+  <rect x="42" y="40" width="4" height="62" rx="2" fill="#ffffff" opacity="0.28"/>
+</svg>

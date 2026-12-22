@@ -1,0 +1,15 @@
+VERTEXIA POS - END USER LICENSE AGREEMENT
+
+Copyright (c) 2026 Vertexia. All rights reserved.
+
+1. License Grant
+Vertexia grants you a limited, non-exclusive, non-transferable license to install and operate Vertexia POS on authorized point-of-sale computers in accordance with your active Vertexia license key.
+
+2. Activation & Licensing
+This software requires a valid activation key issued by Vertexia. Offline operation is supported within the authorized grace period; periodic online verification may be required.
+
+3. Data Preservation
+Business records, databases, backups, and uploaded media are stored outside the installation folder and are preserved during upgrades and standard uninstallation.
+
+4. Restrictions
+You may not reverse engineer, redistribute, or bypass licensing controls of this software.

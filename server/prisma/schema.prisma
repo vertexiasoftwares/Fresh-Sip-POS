@@ -1,0 +1,997 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StaffRole {
+  OWNER
+  MANAGER
+  CASHIER
+  STOCK_STAFF
+}
+
+enum StaffStatus {
+  ACTIVE
+  INACTIVE
+  ON_LEAVE
+}
+
+enum ProductModuleKey {
+  SODA
+  ICE_CREAM
+  MILKSHAKES
+  JUICES
+  DESSERTS
+  OTHER_PRODUCTS
+}
+
+enum InventoryTrackingMode {
+  NONE
+  DIRECT
+  RECIPE
+}
+
+enum MeasurementUnit {
+  PIECE
+  GRAM
+  KILOGRAM
+  MILLILITRE
+  LITRE
+}
+
+enum InventoryItemType {
+  INGREDIENT
+  PACKAGED_PRODUCT
+  PACKAGING
+  OTHER
+}
+
+enum StockMovementType {
+  OPENING
+  RECEIVING
+  ADJUSTMENT
+  WASTE
+  SALE_DEDUCTION
+  PURCHASE_RECEIVING
+  PURCHASE_RETURN
+  PRODUCTION_IN
+  PRODUCTION_OUT
+  PRODUCTION_WASTE
+}
+
+enum OrderType {
+  TAKEAWAY
+  DINE_IN
+  DELIVERY
+}
+
+enum OrderStatus {
+  HELD
+  COMPLETED
+  CANCELLED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  JAZZCASH
+  EASYPAISA
+  BANK_TRANSFER
+  OTHER
+}
+
+enum ShiftStatus {
+  OPEN
+  CLOSED
+}
+
+enum CashMovementType {
+  CASH_IN
+  CASH_OUT
+}
+
+enum StockDisposition {
+  NONE
+  RETURN_TO_STOCK
+  WASTE
+}
+
+enum BalanceDirection {
+  PAYABLE
+  RECEIVABLE
+}
+
+enum PurchaseStatus {
+  DRAFT
+  COMPLETED
+  PARTIALLY_RETURNED
+  RETURNED
+}
+
+enum PurchasePaymentStatus {
+  UNPAID
+  PARTIAL
+  PAID
+}
+
+enum CashSource {
+  DRAWER
+  BUSINESS_CASH
+  BANK_DIGITAL
+}
+
+enum PurchaseReturnSettlement {
+  SUPPLIER_CREDIT
+  CASH_REFUND
+}
+
+enum ProductionMode {
+  SIMPLE
+  RECIPE
+}
+
+enum ProductionBatchStatus {
+  DRAFT
+  COMPLETED
+  EXPIRED
+  DEPLETED
+  CORRECTED
+}
+
+model Business {
+  id             String   @id @default(cuid())
+  name           String   @default("Fresh Sips")
+  tagline        String   @default("Soda & Ice Cream Shop")
+  logoUrl        String?  @db.Text
+  contactNumber  String?
+  address        String?
+  currency       String   @default("PKR")
+  timezone       String   @default("Asia/Karachi")
+  receiptHeader  String?
+  receiptFooter  String?  @default("Thank you for visiting!")
+  taxEnabled                     Boolean  @default(false)
+  taxRate                        Float    @default(0)
+  creditSalesEnabled             Boolean  @default(false)
+  productionEnabled              Boolean  @default(true)
+  receiptWidth                   String   @default("80mm")
+  enabledPaymentMethods          Json     @default("[\"CASH\",\"CARD\",\"JAZZCASH\",\"EASYPAISA\",\"BANK_TRANSFER\",\"OTHER\"]")
+  cashierMaxDiscountPct          Int      @default(15)
+  allowInsufficientStockOverride Boolean  @default(false)
+  activeBranchId                 String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  branches           Branch[]
+  modules            BusinessModule[]
+  staff              User[]
+  categories         ProductCategory[]
+  products           Product[]
+  modifierGroups     ModifierGroup[]
+  inventoryItems     InventoryItem[]
+  stockMovements     StockMovement[]
+  orders             Order[]
+  shifts             CashierShift[]
+  refunds            Refund[]
+  suppliers          Supplier[]
+  purchases          Purchase[]
+  purchaseReturns    PurchaseReturn[]
+  supplierPayments   SupplierPayment[]
+  expenseCategories  ExpenseCategory[]
+  expenses           Expense[]
+  customers          Customer[]
+  customerRepayments CustomerRepayment[]
+  productionRecipes  ProductionRecipe[]
+  productionBatches  ProductionBatch[]
+}
+
+model Branch {
+  id            String   @id @default(cuid())
+  businessId    String
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name          String
+  code          String
+  location      String?
+  contactNumber String?
+  address       String?
+  isActive      Boolean  @default(true)
+  isDefault     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  userAccess          UserBranchAccess[]
+  sessions            Session[]
+  inventoryItems      InventoryItem[]
+  stockMovements      StockMovement[]
+  productAvailability ProductBranchAvailability[]
+  orders              Order[]
+  shifts              CashierShift[]
+  refunds             Refund[]
+  orderSequence       OrderSequence?
+  purchaseSequence    PurchaseSequence?
+  purchases           Purchase[]
+  purchaseReturns     PurchaseReturn[]
+  supplierPayments    SupplierPayment[]
+  expenses            Expense[]
+  customerRepayments  CustomerRepayment[]
+  productionSequence  ProductionSequence?
+  productionBatches   ProductionBatch[]
+
+  @@unique([businessId, code])
+  @@index([businessId])
+}
+
+model BusinessModule {
+  id         String           @id @default(cuid())
+  businessId String
+  business   Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  moduleKey  ProductModuleKey
+  label      String
+  enabled    Boolean          @default(true)
+  sortOrder  Int              @default(0)
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([businessId, moduleKey])
+  @@index([businessId])
+}
+
+model User {
+  id           String      @id @default(cuid())
+  businessId   String
+  business     Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  fullName     String
+  username     String      @unique
+  email        String?     @unique
+  phone        String?
+  passwordHash String
+  role         StaffRole   @default(CASHIER)
+  status       StaffStatus @default(ACTIVE)
+  allBranches  Boolean     @default(false)
+  joinDate     DateTime    @default(now())
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  branchAccess UserBranchAccess[]
+  sessions     Session[]
+  orders       Order[]
+  shifts       CashierShift[]
+  payments     OrderPayment[]
+  refunds      Refund[]
+
+  @@index([businessId])
+}
+
+model UserBranchAccess {
+  userId    String
+  branchId  String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branch    Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, branchId])
+}
+
+model Session {
+  id             String    @id @default(cuid())
+  tokenHash      String    @unique
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeBranchId String?
+  activeBranch   Branch?   @relation(fields: [activeBranchId], references: [id], onDelete: SetNull)
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime  @default(now())
+  lastUsedAt     DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model ProductCategory {
+  id         String           @id @default(cuid())
+  businessId String
+  business   Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  moduleKey  ProductModuleKey
+  name       String
+  slug       String
+  sortOrder  Int              @default(0)
+  isActive   Boolean          @default(true)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  products Product[]
+
+  @@unique([businessId, moduleKey, slug])
+  @@index([businessId, moduleKey])
+}
+
+model Product {
+  id                      String                @id @default(cuid())
+  businessId              String
+  business                Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  categoryId              String
+  category                ProductCategory       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  moduleKey               ProductModuleKey
+  name                    String
+  flavour                 String?
+  description             String?
+  imageUrl                String?               @db.Text
+  sellingPricePaisa       Int
+  costPricePaisa          Int?
+  sku                     String?
+  barcode                 String?
+  isActive                Boolean               @default(true)
+  isAvailable             Boolean               @default(true)
+  isArchived              Boolean               @default(false)
+  trackingMode            InventoryTrackingMode @default(NONE)
+  directInventoryItemId   String?
+  directInventoryItem     InventoryItem?        @relation("DirectProductInventory", fields: [directInventoryItemId], references: [id], onDelete: SetNull)
+  directConsumeQty        Decimal?              @db.Decimal(14, 4)
+  directConsumeUnit       MeasurementUnit?
+  createdAt               DateTime              @default(now())
+  updatedAt               DateTime              @updatedAt
+
+  variants           ProductVariant[]
+  modifierGroups     ProductModifierGroup[]
+  branchAvailability ProductBranchAvailability[]
+  recipeItems        RecipeItem[]
+
+  @@index([businessId, moduleKey])
+  @@index([businessId, isArchived, isActive])
+}
+
+model ProductBranchAvailability {
+  productId          String
+  branchId           String
+  product            Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branch             Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  isAvailable        Boolean @default(true)
+  priceOverridePaisa Int?
+
+  @@id([productId, branchId])
+}
+
+model ProductVariant {
+  id                String   @id @default(cuid())
+  productId         String
+  product           Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name              String
+  servingQty        Decimal? @db.Decimal(10, 3)
+  servingUnit       String?
+  sellingPricePaisa Int
+  sku               String?
+  isAvailable       Boolean  @default(true)
+  sortOrder         Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  recipeItems RecipeItem[]
+
+  @@index([productId])
+}
+
+model ModifierGroup {
+  id          String   @id @default(cuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name        String
+  required    Boolean  @default(false)
+  minSelect   Int      @default(0)
+  maxSelect   Int      @default(1)
+  multiSelect Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  options  ModifierOption[]
+  products ProductModifierGroup[]
+
+  @@index([businessId])
+}
+
+model ModifierOption {
+  id                  String           @id @default(cuid())
+  groupId             String
+  group               ModifierGroup    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name                String
+  additionalPricePaisa Int             @default(0)
+  isAvailable         Boolean          @default(true)
+  sortOrder           Int              @default(0)
+  inventoryItemId     String?
+  inventoryItem       InventoryItem?   @relation(fields: [inventoryItemId], references: [id], onDelete: SetNull)
+  ingredientQty       Decimal?         @db.Decimal(14, 4)
+  ingredientUnit      MeasurementUnit?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([groupId])
+}
+
+model ProductModifierGroup {
+  productId String
+  groupId   String
+  sortOrder Int           @default(0)
+  product   Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  group     ModifierGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([productId, groupId])
+}
+
+model InventoryItem {
+  id                String            @id @default(cuid())
+  businessId        String
+  business          Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId          String
+  branch            Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  name              String
+  category          String
+  itemType          InventoryItemType @default(INGREDIENT)
+  baseUnit          MeasurementUnit
+  currentStock      Decimal           @default(0) @db.Decimal(14, 4)
+  unitCostPaisa     Int?
+  lowStockThreshold Decimal           @default(0) @db.Decimal(14, 4)
+  expiryDate        DateTime?
+  isActive          Boolean           @default(true)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  movements       StockMovement[]
+  recipeItems     RecipeItem[]
+  modifierOptions ModifierOption[]
+  directProducts  Product[]        @relation("DirectProductInventory")
+
+  @@index([businessId, branchId])
+}
+
+model StockMovement {
+  id              String            @id @default(cuid())
+  businessId      String
+  business        Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId        String
+  branch          Branch            @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  inventoryItemId String
+  inventoryItem   InventoryItem     @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+  type            StockMovementType
+  quantityChange  Decimal           @db.Decimal(14, 4)
+  unit            MeasurementUnit
+  normalizedDelta Decimal           @db.Decimal(14, 4)
+  balanceBefore   Decimal           @db.Decimal(14, 4)
+  balanceAfter    Decimal           @db.Decimal(14, 4)
+  unitCostPaisa   Int?
+  note            String?
+  orderId         String?
+  refundId        String?
+  createdById     String?
+  createdAt       DateTime          @default(now())
+
+  @@index([businessId, branchId])
+  @@index([inventoryItemId])
+  @@index([orderId])
+}
+
+model RecipeItem {
+  id              String          @id @default(cuid())
+  productId       String
+  product         Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId       String?
+  variant         ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  inventoryItemId String
+  inventoryItem   InventoryItem   @relation(fields: [inventoryItemId], references: [id], onDelete: Restrict)
+  quantity        Decimal         @db.Decimal(14, 4)
+  unit            MeasurementUnit
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([productId, variantId])
+}
+
+model OrderSequence {
+  branchId String @id
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  lastSeq  Int    @default(0)
+}
+
+model CashierShift {
+  id                     String      @id @default(cuid())
+  businessId             String
+  business               Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId               String
+  branch                 Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  cashierId              String
+  cashier                User        @relation(fields: [cashierId], references: [id], onDelete: Restrict)
+  status                 ShiftStatus @default(OPEN)
+  openingCashPaisa       Int
+  expectedCashPaisa      Int?
+  actualClosingCashPaisa Int?
+  cashDifferencePaisa    Int?
+  closingNotes           String?
+  openedAt               DateTime    @default(now())
+  closedAt               DateTime?
+
+  cashMovements ShiftCashMovement[]
+  orders        Order[]
+  payments      OrderPayment[]
+  refunds       Refund[]
+
+  @@index([businessId, branchId, status])
+}
+
+model ShiftCashMovement {
+  id          String           @id @default(cuid())
+  shiftId     String
+  shift       CashierShift     @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  businessId  String
+  branchId    String
+  type        CashMovementType
+  amountPaisa Int
+  reason      String
+  createdById String
+  createdAt   DateTime         @default(now())
+
+  @@index([shiftId])
+}
+
+model Order {
+  id                    String        @id @default(cuid())
+  businessId            String
+  business              Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId              String
+  branch                Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  cashierId             String
+  cashier               User          @relation(fields: [cashierId], references: [id], onDelete: Restrict)
+  shiftId               String?
+  shift                 CashierShift? @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  orderNumber           String
+  idempotencyKey        String?
+  orderType             OrderType     @default(TAKEAWAY)
+  status                OrderStatus   @default(HELD)
+  paymentStatus         PaymentStatus @default(UNPAID)
+  customerId             String?
+  customer               Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerName           String?
+  notes                  String?
+  subtotalPaisa          Int
+  itemDiscountTotalPaisa Int           @default(0)
+  orderDiscountType      String?
+  orderDiscountValue     Int           @default(0)
+  orderDiscountPaisa     Int           @default(0)
+  discountReason         String?
+  taxRateBps             Int           @default(0)
+  taxPaisa               Int           @default(0)
+  totalPaisa             Int
+  paidPaisa              Int           @default(0)
+  creditAmountPaisa      Int           @default(0)
+  creditPaidPaisa        Int           @default(0)
+  creditDueDate          DateTime?
+  changePaisa            Int           @default(0)
+  createdAt              DateTime      @default(now())
+  completedAt            DateTime?
+  cancelledAt            DateTime?
+  updatedAt              DateTime      @updatedAt
+
+  items              OrderItem[]
+  payments           OrderPayment[]
+  refunds            Refund[]
+  customerRepayments CustomerRepayment[]
+
+  @@unique([branchId, orderNumber])
+  @@unique([businessId, idempotencyKey])
+  @@index([businessId, branchId, status])
+  @@index([customerId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                  String   @id @default(cuid())
+  orderId             String
+  order               Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId           String?
+  variantId           String?
+  productName         String
+  variantName         String?
+  modifiersSnapshot   Json     @default("[]")
+  quantity            Int
+  unitPricePaisa      Int
+  modifiersTotalPaisa Int      @default(0)
+  discountType        String?
+  discountValue       Int      @default(0)
+  discountPaisa       Int      @default(0)
+  taxPaisa            Int      @default(0)
+  lineTotalPaisa      Int
+  unitCostPaisa       Int?
+  notes               String?
+  consumptionSnapshot Json     @default("[]")
+  refundedQty         Int      @default(0)
+
+  refundItems RefundItem[]
+
+  @@index([orderId])
+}
+
+model OrderPayment {
+  id                   String        @id @default(cuid())
+  orderId              String
+  order                Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  shiftId              String?
+  shift                CashierShift? @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  cashierId            String
+  cashier              User          @relation(fields: [cashierId], references: [id], onDelete: Restrict)
+  method               PaymentMethod
+  amountPaisa          Int
+  tenderedPaisa        Int
+  changePaisa          Int           @default(0)
+  isManualConfirmation Boolean       @default(false)
+  reference            String?
+  paidAt               DateTime      @default(now())
+
+  @@index([orderId])
+  @@index([shiftId])
+}
+
+model Refund {
+  id            String        @id @default(cuid())
+  orderId       String
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  businessId    String
+  business      Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId      String
+  branch        Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  shiftId       String?
+  shift         CashierShift? @relation(fields: [shiftId], references: [id], onDelete: SetNull)
+  processedById String
+  processedBy   User          @relation(fields: [processedById], references: [id], onDelete: Restrict)
+  method        PaymentMethod
+  amountPaisa   Int
+  reason        String
+  createdAt     DateTime      @default(now())
+
+  items RefundItem[]
+
+  @@index([orderId])
+  @@index([businessId, branchId])
+}
+
+model RefundItem {
+  id               String           @id @default(cuid())
+  refundId         String
+  refund           Refund           @relation(fields: [refundId], references: [id], onDelete: Cascade)
+  orderItemId      String
+  orderItem        OrderItem        @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  quantity         Int
+  amountPaisa      Int
+  stockDisposition StockDisposition @default(NONE)
+
+  @@index([refundId])
+}
+
+model Supplier {
+  id                      String           @id @default(cuid())
+  businessId              String
+  business                Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name                    String
+  companyName             String?
+  contactPerson           String?
+  phone                   String
+  email                   String?
+  address                 String?
+  openingBalancePaisa     Int              @default(0)
+  openingBalanceDirection BalanceDirection @default(PAYABLE)
+  notes                   String?
+  isArchived              Boolean          @default(false)
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  purchases       Purchase[]
+  purchaseReturns PurchaseReturn[]
+  payments        SupplierPayment[]
+
+  @@index([businessId, isArchived])
+}
+
+model PurchaseSequence {
+  branchId String @id
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  lastSeq  Int    @default(0)
+}
+
+model Purchase {
+  id                String                @id @default(cuid())
+  businessId        String
+  business          Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId          String
+  branch            Branch                @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  supplierId        String
+  supplier          Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchaseNumber    String
+  supplierInvoiceNo String?
+  purchaseDate      DateTime              @default(now())
+  status            PurchaseStatus        @default(DRAFT)
+  paymentStatus     PurchasePaymentStatus @default(UNPAID)
+  subtotalPaisa     Int
+  discountPaisa     Int                   @default(0)
+  taxPaisa          Int                   @default(0)
+  totalPaisa        Int
+  paidPaisa         Int                   @default(0)
+  notes             String?
+  idempotencyKey    String?
+  createdById       String
+  completedAt       DateTime?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  items    PurchaseItem[]
+  returns  PurchaseReturn[]
+  payments SupplierPayment[]
+
+  @@unique([branchId, purchaseNumber])
+  @@unique([businessId, idempotencyKey])
+  @@index([businessId, branchId, status])
+  @@index([supplierId])
+}
+
+model PurchaseItem {
+  id              String          @id @default(cuid())
+  purchaseId      String
+  purchase        Purchase        @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  inventoryItemId String
+  quantity        Decimal         @db.Decimal(14, 4)
+  unit            MeasurementUnit
+  normalizedQty   Decimal         @db.Decimal(14, 4)
+  unitCostPaisa   Int
+  lineTotalPaisa  Int
+  returnedQty     Decimal         @default(0) @db.Decimal(14, 4)
+
+  returnItems PurchaseReturnItem[]
+
+  @@index([purchaseId])
+  @@index([inventoryItemId])
+}
+
+model PurchaseReturn {
+  id               String                   @id @default(cuid())
+  purchaseId       String
+  purchase         Purchase                 @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  businessId       String
+  business         Business                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId         String
+  branch           Branch                   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  supplierId       String
+  supplier         Supplier                 @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  processedById    String
+  totalAmountPaisa Int
+  settlement       PurchaseReturnSettlement @default(SUPPLIER_CREDIT)
+  cashSource       CashSource?
+  shiftId          String?
+  reason           String
+  createdAt        DateTime                 @default(now())
+
+  items PurchaseReturnItem[]
+
+  @@index([purchaseId])
+  @@index([supplierId])
+}
+
+model PurchaseReturnItem {
+  id               String         @id @default(cuid())
+  purchaseReturnId String
+  purchaseReturn   PurchaseReturn @relation(fields: [purchaseReturnId], references: [id], onDelete: Cascade)
+  purchaseItemId   String
+  purchaseItem     PurchaseItem   @relation(fields: [purchaseItemId], references: [id], onDelete: Restrict)
+  inventoryItemId  String
+  quantity         Decimal        @db.Decimal(14, 4)
+  normalizedQty    Decimal        @db.Decimal(14, 4)
+  amountPaisa      Int
+
+  @@index([purchaseReturnId])
+}
+
+model SupplierPayment {
+  id             String        @id @default(cuid())
+  businessId     String
+  business       Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId       String
+  branch         Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  supplierId     String
+  supplier       Supplier      @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  purchaseId     String?
+  purchase       Purchase?     @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  idempotencyKey String?
+  method         PaymentMethod
+  cashSource     CashSource    @default(BUSINESS_CASH)
+  shiftId        String?
+  amountPaisa    Int
+  paymentDate    DateTime      @default(now())
+  reference      String?
+  notes          String?
+  createdById    String
+  createdAt      DateTime      @default(now())
+
+  @@unique([businessId, idempotencyKey])
+  @@index([supplierId])
+  @@index([purchaseId])
+}
+
+model ExpenseCategory {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  isDefault  Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  expenses Expense[]
+
+  @@unique([businessId, name])
+  @@index([businessId])
+}
+
+model Expense {
+  id              String          @id @default(cuid())
+  businessId      String
+  business        Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId        String
+  branch          Branch          @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  categoryId      String
+  category        ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  description     String
+  amountPaisa     Int
+  expenseDate     DateTime        @default(now())
+  method          PaymentMethod
+  cashSource      CashSource      @default(BUSINESS_CASH)
+  shiftId         String?
+  attachmentUrl   String?         @db.Text
+  notes           String?
+  createdById     String
+  correctedFromId String?
+  isSuperseded    Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+
+  @@index([businessId, branchId])
+  @@index([categoryId])
+}
+
+model Customer {
+  id               String   @id @default(cuid())
+  businessId       String
+  business         Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name             String
+  phone            String
+  email            String?
+  address          String?
+  creditLimitPaisa Int?
+  notes            String?
+  isArchived       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  orders     Order[]
+  repayments CustomerRepayment[]
+
+  @@index([businessId, isArchived])
+}
+
+model CustomerRepayment {
+  id             String        @id @default(cuid())
+  businessId     String
+  business       Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId       String
+  branch         Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  customerId     String
+  customer       Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  orderId        String?
+  order          Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  idempotencyKey String?
+  method         PaymentMethod
+  cashSource     CashSource    @default(DRAWER)
+  shiftId        String?
+  amountPaisa    Int
+  reference      String?
+  notes          String?
+  createdById    String
+  paidAt         DateTime      @default(now())
+
+  @@unique([businessId, idempotencyKey])
+  @@index([customerId])
+  @@index([orderId])
+}
+
+model ProductionSequence {
+  branchId String @id
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  lastSeq  Int    @default(0)
+}
+
+model ProductionRecipe {
+  id                    String          @id @default(cuid())
+  businessId            String
+  business              Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  outputInventoryItemId String          @unique
+  name                  String
+  expectedYield         Decimal         @db.Decimal(14, 4)
+  outputUnit            MeasurementUnit
+  isActive              Boolean         @default(true)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+
+  items   ProductionRecipeItem[]
+  batches ProductionBatch[]
+
+  @@index([businessId])
+}
+
+model ProductionRecipeItem {
+  id              String           @id @default(cuid())
+  recipeId        String
+  recipe          ProductionRecipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  inventoryItemId String
+  quantity        Decimal          @db.Decimal(14, 4)
+  unit            MeasurementUnit
+
+  @@index([recipeId])
+}
+
+model ProductionBatch {
+  id                    String                @id @default(cuid())
+  businessId            String
+  business              Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branchId              String
+  branch                Branch                @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  outputInventoryItemId String
+  recipeId              String?
+  recipe                ProductionRecipe?     @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  batchNumber           String
+  mode                  ProductionMode        @default(SIMPLE)
+  status                ProductionBatchStatus @default(DRAFT)
+  expectedYield         Decimal?              @db.Decimal(14, 4)
+  producedQty           Decimal               @db.Decimal(14, 4)
+  remainingQty          Decimal               @db.Decimal(14, 4)
+  wastedQty             Decimal               @default(0) @db.Decimal(14, 4)
+  unit                  MeasurementUnit
+  totalCostPaisa        Int?
+  unitCostPaisa         Int?
+  producedAt            DateTime              @default(now())
+  expiryDate            DateTime?
+  createdById           String
+  correctedFromId       String?
+  notes                 String?
+  idempotencyKey        String?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  ingredients ProductionBatchIngredient[]
+
+  @@unique([branchId, batchNumber])
+  @@unique([businessId, idempotencyKey])
+  @@index([businessId, branchId, outputInventoryItemId, status])
+  @@index([expiryDate])
+}
+
+model ProductionBatchIngredient {
+  id              String          @id @default(cuid())
+  batchId         String
+  batch           ProductionBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  inventoryItemId String
+  quantity        Decimal         @db.Decimal(14, 4)
+  unit            MeasurementUnit
+  normalizedQty   Decimal         @db.Decimal(14, 4)
+  unitCostPaisa   Int?
+
+  @@index([batchId])
+}

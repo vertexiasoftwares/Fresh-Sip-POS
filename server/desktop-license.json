@@ -1,0 +1,5 @@
+{
+  "serverUrl": "https://iaqevipmygglullkzzsf.supabase.co/functions/v1/medkit-api",
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAko1NXv+rCcEV5i+tiDXiB/wm8HI3hS6nkgGNe5aiLdQ=\n-----END PUBLIC KEY-----\n",
+  "allowLocalhost": false
+}

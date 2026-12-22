@@ -1,0 +1,266 @@
+.desktop-shell {
+  --desktop-titlebar-height: 44px;
+  --desktop-footer-height: 32px;
+  --app-viewport-height: calc(100dvh - var(--desktop-titlebar-height) - var(--desktop-footer-height));
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: #f4f7f5;
+  font-family: var(--font-sans);
+}
+
+.desktop-titlebar {
+  position: relative;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 var(--desktop-titlebar-height);
+  color: #334155;
+  background: #f8fafb;
+  border-top: 2px solid #1b7a2f;
+  border-bottom: 1px solid #e2e8f0;
+  -webkit-app-region: no-drag;
+  user-select: none;
+}
+
+.desktop-titlebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  padding-left: 16px;
+  -webkit-app-region: drag;
+}
+
+.desktop-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #d9f0de;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.desktop-brand-icon img {
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.desktop-brand-name {
+  color: #111827;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.desktop-brand-name span {
+  color: #1b7a2f;
+}
+
+.desktop-titlebar-caption {
+  margin-left: 4px;
+  padding-left: 12px;
+  border-left: 1px solid #d7dee5;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.desktop-titlebar-dragspace {
+  flex: 1;
+  align-self: stretch;
+  min-width: 20px;
+  -webkit-app-region: drag;
+}
+
+.desktop-titlebar-fullscreen .desktop-titlebar-brand,
+.desktop-titlebar-fullscreen .desktop-titlebar-dragspace {
+  -webkit-app-region: no-drag;
+}
+
+.desktop-titlebar-actions {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  flex-shrink: 0;
+  -webkit-app-region: no-drag;
+}
+
+.desktop-zoom-controls {
+  display: flex;
+  align-items: center;
+  border-left: 1px solid #e2e8f0;
+  padding: 0 6px;
+  gap: 2px;
+}
+
+.desktop-zoom-btn {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+}
+
+.desktop-zoom-btn:hover {
+  background: #e9eef2;
+  color: #1b7a2f;
+}
+
+.desktop-zoom-label {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.desktop-zoom-label:hover {
+  background: #e9eef2;
+  color: #111827;
+}
+
+.desktop-fullscreen-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid #e2e8f0;
+  color: #475569;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+}
+
+.desktop-fullscreen-button:hover {
+  background: #edf2f5;
+  color: #1b7a2f;
+}
+
+.desktop-window-controls {
+  display: flex;
+  border-left: 1px solid #e2e8f0;
+}
+
+.desktop-window-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  transition: background 120ms, color 120ms;
+}
+
+.desktop-window-controls button:hover {
+  background: #e9eef2;
+  color: #0f172a;
+}
+
+.desktop-window-controls .desktop-window-close:hover {
+  background: #dc3545;
+  color: #ffffff;
+}
+
+.desktop-workspace {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+.desktop-footer {
+  position: relative;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 var(--desktop-footer-height);
+  gap: 16px;
+  padding: 0 20px;
+  border-top: 1px solid #dde5e3;
+  color: #64748b;
+  background: #fdfefe;
+  font-size: 10.5px;
+  user-select: none;
+}
+
+.desktop-footer-product {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #14532d;
+  font-weight: 600;
+}
+
+.desktop-footer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1b7a2f;
+}
+
+.desktop-footer-agency {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.desktop-footer-agency strong {
+  margin-left: 4px;
+  color: #14532d;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.desktop-footer-version {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1000px) {
+  .desktop-titlebar-caption {
+    display: none;
+  }
+}
+
+@media print {
+  .desktop-titlebar,
+  .desktop-footer {
+    display: none !important;
+  }
+  .desktop-shell {
+    height: auto;
+    overflow: visible;
+  }
+  .desktop-workspace {
+    overflow: visible;
+  }
+}

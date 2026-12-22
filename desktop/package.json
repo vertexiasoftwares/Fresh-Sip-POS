@@ -1,0 +1,62 @@
+{
+  "name": "vertexia-pos-desktop",
+  "version": "1.0.3",
+  "description": "Vertexia — Configurable Beverage & Dessert POS",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.vertexia.pos",
+    "productName": "Vertexia POS",
+    "copyright": "Copyright © 2026 Vertexia",
+    "directories": {
+      "output": "dist"
+    },
+    "afterPack": "./scripts/after-pack.cjs",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "splash.html",
+      "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "build-stage/frontend",
+        "to": "frontend"
+      },
+      {
+        "from": "build-stage/server",
+        "to": "server"
+      },
+      {
+        "from": "resources/pgsql",
+        "to": "pgsql"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vertexia POS",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
