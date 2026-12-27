@@ -1,7 +1,7 @@
 ; Vertexia POS — Inno Setup Installer Script (v1.0.3)
-#define MyAppName "Vertexia POS"
+#define MyAppName "Fresh Sip POS"
 #define MyAppPublisher "Vertexia"
-#define MyAppExeName "Vertexia POS.exe"
+#define MyAppExeName "Fresh Sip POS.exe"
 #define MyPackageDir AddBackslash(SourcePath) + "..\dist\win-unpacked"
 #define MyAppExePath MyPackageDir + "\" + MyAppExeName
 
@@ -42,7 +42,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 DisableProgramGroupPage=yes
 OutputDir=..\dist-inno
-OutputBaseFilename=Vertexia POS Setup 1.0.3
+OutputBaseFilename=Fresh Sip POS Setup 1.0.3
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern

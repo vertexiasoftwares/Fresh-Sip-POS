@@ -535,7 +535,7 @@ async function createWindows() {
     frame: false,
     fullscreenable: true,
     backgroundColor: '#f4f7f5',
-    title: 'Vertexia POS',
+    title: 'Fresh Sip POS',
     icon: path.join(__dirname, 'assets', 'icon.ico'),
     autoHideMenuBar: true,
     show: false,
@@ -721,7 +721,7 @@ async function bootWithRetry() {
     writeLog(logFile, `STARTUP_ERROR: ${msg}`)
     const choice = await dialog.showMessageBox({
       type: 'error',
-      title: 'Vertexia POS Startup Error',
+      title: 'Fresh Sip POS Startup Error',
       message: 'Failed to start local database or backend services.',
       detail: `${msg}\n\nLogs: ${logFile}`,
       buttons: ['Retry', 'Quit'],

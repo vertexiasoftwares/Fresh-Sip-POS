@@ -14,7 +14,7 @@
   },
   "build": {
     "appId": "com.vertexia.pos",
-    "productName": "Vertexia POS",
+    "productName": "Fresh Sip POS",
     "copyright": "Copyright © 2026 Vertexia",
     "directories": {
       "output": "dist"
@@ -55,7 +55,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Vertexia POS",
+      "shortcutName": "Fresh Sip POS",
       "deleteAppDataOnUninstall": false
     }
   }
