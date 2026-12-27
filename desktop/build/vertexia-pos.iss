@@ -47,6 +47,7 @@ Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
 SetupIconFile=..\assets\icon.ico
+WizardImageFile=vertexia-wizard.bmp
 WizardSmallImageFile=vertexia-small.bmp
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}

@@ -33,7 +33,6 @@ const NAV_ITEMS = [
   { id: 'customers', label: 'Customers', icon: Users },
   { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'staff', label: 'Staff', icon: User },
-  { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
 
